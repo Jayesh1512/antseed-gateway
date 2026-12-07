@@ -1,0 +1,29 @@
+services:
+  gateway:
+    build:
+      context: .
+      args:
+        ANTSEED_CLI_VERSION: "0.1.274"
+    image: antseed-gateway:0.1.274
+    container_name: antseed-gateway
+    restart: unless-stopped
+    ports:
+      - "8379:8379"
+    volumes:
+      - antseed-data:/var/lib/antseed
+    environment:
+      ANTSEED_GATEWAY_PORT: "8379"
+      ANTSEED_GATEWAY_HOST: "0.0.0.0"
+      ANTSEED_BUYER_PORT: "8377"
+      # Set the public origin so the console and passkey sign-in work behind TLS.
+      # ANTSEED_GATEWAY_PUBLIC_URL: "https://gateway.example.com"
+      # ANTSEED_PASSPHRASE: "" # >= 12 chars, encrypts wallet keys at rest
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8379/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  antseed-data:

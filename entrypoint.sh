@@ -40,6 +40,12 @@ while [ "$i" -lt 60 ]; do
   sleep 1
 done
 
+# The buyer opens its proxy socket before its control endpoints answer, and on
+# a fresh volume it is also installing plugins. The gateway asks the buyer on
+# this port whether it applies routing policies; too early, it warns and refuses
+# keys that restrict sellers. Give the buyer a moment to settle first.
+sleep "${ANTSEED_BUYER_SETTLE_SECONDS:-5}"
+
 set -- gateway start --no-buyer \
   --host "$ANTSEED_GATEWAY_HOST" --port "$ANTSEED_GATEWAY_PORT" \
   --buyer-port "$ANTSEED_BUYER_PORT"
